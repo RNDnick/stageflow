@@ -18,7 +18,7 @@ function warehouseProject() {
     ({ id, name, status, start: d(start), end: d(end), budget, actual, objective, checks: {}, recommendation: "", ...extra });
 
   return {
-    id: uid("p"), type: "prince2", example: true,
+    id: "ex_warehouse", type: "prince2", example: true,
     name: "Warehouse Wi-Fi & Network Refresh", code: "WNR-01", status: "active",
     manager: "Jordan Ellis", sponsor: "Sam Patel", start: d(-60), end: d(35), budget: 55000,
     summary: "Replace the ageing warehouse Wi-Fi and core switches so handheld scanners stop dropping out during peak picking.",
@@ -113,7 +113,7 @@ function toolRoadmap() {
   const idea = (title, category, priority, status, notes = "") => task(title, status, { category, priority, notes, subtasks: buildSteps() });
 
   return {
-    id: uid("p"), type: "backlog", example: true,
+    id: "ex_roadmap", type: "backlog", example: true,
     name: "Tool roadmap", code: "", status: "active", manager: "", sponsor: "", start: d(-240), end: "",
     summary: "Every tool we've built and the ones we're planning, so you can see what's left at a glance.",
     budget: 0, tolerance: { timeDays: 5, costPct: 10, scope: "" },
