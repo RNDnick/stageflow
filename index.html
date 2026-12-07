@@ -1,28 +1,64 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>StageFlow · Project planner in the PRINCE2 style</title>
-  <meta name="description" content="A free, lightweight project planner using PRINCE2-style ideas: stages, a business case, tolerances, risk and issue registers, and one-click reports. Runs in your browser; your data stays with you.">
-  <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#C2540A">
-  <link rel="canonical" href="https://rndnick.github.io/stageflow/">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="manifest" href="manifest.json">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="StageFlow · Project planner in the PRINCE2 style">
-  <meta property="og:description" content="Stages, PID builder, risk and issue registers, tolerances and one-click reports. Free, in your browser.">
-  <meta property="og:url" content="https://rndnick.github.io/stageflow/">
-  <meta name="twitter:card" content="summary">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StageFlow has moved</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://builtbynick.co.uk/tools/stageflow/">
+<noscript><meta http-equiv="refresh" content="0; url=https://builtbynick.co.uk/tools/stageflow/"></noscript>
+<style>
+  body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f4ef;color:#1d1d1b}
+  main{max-width:34rem;padding:2rem}
+  h1{font-size:1.4rem;margin:0 0 .75rem}
+  a.btn{display:inline-block;margin:.25rem .5rem .25rem 0;padding:.6rem 1rem;border-radius:8px;background:#c2540a;color:#fff;text-decoration:none;font-weight:600}
+  a.alt{background:#fff;color:#1d1d1b;border:1px solid #bbb}
+</style>
 </head>
 <body>
-  <div id="app"></div>
-  <noscript><p style="padding:24px">StageFlow needs JavaScript to run. It works entirely in your browser; nothing is sent to a server.</p></noscript>
-  <script type="module" src="js/app.js"></script>
+<main>
+  <h1>StageFlow has moved</h1>
+  <p id="msg">Taking you to its new home at builtbynick.co.uk&hellip;</p>
+  <p id="links"><a class="btn" id="go" href="https://builtbynick.co.uk/tools/stageflow/">Go to the new StageFlow</a></p>
+</main>
+<script>
+(function () {
+  var NEW = 'https://builtbynick.co.uk/tools/stageflow/';
+  var KEY = 'stageflow.state.v1';
+  var route = /^#\/[\w\/]*$/.test(location.hash) ? location.hash : '';
+  var plain = NEW + route;
+  document.getElementById('go').href = plain;
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) {}
+  if (!raw) { location.replace(plain); return; }
+
+  // Your projects live in this address's browser storage and cannot follow the move by themselves,
+  // so pack them into the URL fragment (never sent to a server) of the new site's import page.
+  var msg = document.getElementById('msg');
+  var links = document.getElementById('links');
+  function manual() {
+    msg.textContent = 'Your projects are saved in this browser against the old address and could not be sent across automatically. Open the old copy, use Settings to export them, then import the file at the new address.';
+    links.insertAdjacentHTML('beforeend', '<a class="btn alt" href="legacy.html">Open the old copy</a>');
+  }
+  async function pack(obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj)), prefix = 'p.';
+    if ('CompressionStream' in window) {
+      var cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+      bytes = new Uint8Array(await new Response(cs).arrayBuffer());
+      prefix = 'z.';
+    }
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return prefix + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  msg.textContent = 'Taking your projects with you…';
+  var state;
+  try { state = JSON.parse(raw); } catch (e) { manual(); return; }
+  pack({ state: state, route: route }).then(function (p) {
+    if (p.length > 1500000) { manual(); return; }
+    location.replace(NEW + 'import.html#' + p);
+  }, manual);
+})();
+</script>
 </body>
 </html>
